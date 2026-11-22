@@ -13,6 +13,7 @@ pub struct Cli {
 #[derive(Debug, Subcommand)]
 pub enum Command {
     /// Cartridge header interface
+    #[command(name = "hdr")]
     Header {
         #[command(subcommand)]
         command: HeaderCommand,
@@ -24,7 +25,7 @@ pub enum HeaderCommand {
     /// dump / display cartridge header information
     Dump {
         /// GBA ROM files to inspect
-        #[arg(value_name = "GBA_FILES")]
+        #[arg(value_name = "GBA_FILES", required = true)]
         gba_files: Vec<PathBuf>,
     },
 
@@ -38,7 +39,7 @@ pub enum HeaderCommand {
         #[arg(short, long, value_name = "FILE")]
         output: PathBuf,
 
-        /// internal cartridge name (default: filename)
+        /// internal cartridge name (default: output filename)
         #[arg(short, long)]
         name: Option<String>,
     },

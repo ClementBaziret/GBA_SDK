@@ -1,57 +1,50 @@
 mod cli;
+mod header;
 
-use std::path::{Path, PathBuf};
-use std::process::ExitCode;
+use std::path::Path;
 
 use clap::Parser;
 
 use cli::{Cli, Command, HeaderCommand};
 
-fn main() -> ExitCode {
+fn main() {
     let cli = Cli::parse();
 
-    let result = match cli.command {
+    match cli.command {
         Command::Header { command } => match command {
-            HeaderCommand::Dump { gba_files } => header_dump(&gba_files),
+            HeaderCommand::Dump { gba_files } => {
+                for file in gba_files {
+                    header_dump(&file);
+                }
+            }
             HeaderCommand::Gen {
                 binary,
                 output,
                 name,
             } => {
-                let name = name.unwrap_or_else(|| default_name(&binary));
-                header_gen(&binary, &output, &name)
+                // default name: output filename without extension
+                let name = name.unwrap_or_else(|| {
+                    output.file_stem().unwrap().to_string_lossy().into_owned()
+                });
+                header_gen(&binary, &output, &name);
             }
         },
-    };
-
-    match result {
-        Ok(()) => ExitCode::SUCCESS,
-        Err(err) => {
-            eprintln!("error: {err}");
-            ExitCode::FAILURE
-        }
     }
 }
 
-/// Internal cartridge name derived from the input file name (without extension).
-fn default_name(binary: &Path) -> String {
-    binary
-        .file_stem()
-        .map(|stem| stem.to_string_lossy().into_owned())
-        .unwrap_or_default()
-}
-
-fn header_dump(gba_files: &[PathBuf]) -> Result<(), String> {
-    for file in gba_files {
-        println!("{}: header dump not implemented yet", file.display());
+fn header_dump(file: &Path) {
+    let rom = std::fs::read(file).expect("cannot read the ROM");
+    if rom.len() < header::HEADER_SIZE {
+        eprintln!("{}: too small to have a header", file.display());
+        return;
     }
-    Ok(())
+    println!("{}:", file.display());
+    header::dump(&rom[..header::HEADER_SIZE]);
 }
 
-fn header_gen(binary: &Path, output: &Path, name: &str) -> Result<(), String> {
-    Err(format!(
-        "header generation not implemented yet (binary: {}, output: {}, name: {name})",
-        binary.display(),
-        output.display()
-    ))
+fn header_gen(binary: &Path, output: &Path, name: &str) {
+    let code = std::fs::read(binary).expect("cannot read the binary");
+    let mut rom = header::generate(name).to_vec();
+    rom.extend_from_slice(&code);
+    std::fs::write(output, rom).expect("cannot write the ROM");
 }
