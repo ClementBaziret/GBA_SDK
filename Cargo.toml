@@ -1,0 +1,3 @@
+[workspace]
+members = ["cartridge"]
+resolver = "3"
