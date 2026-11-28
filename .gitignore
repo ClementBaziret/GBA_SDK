@@ -25,3 +25,5 @@ rustc-ice-*.txt
 
 roms/
 *.gba
+*.bin
+*.elf
