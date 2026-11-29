@@ -25,6 +25,21 @@ pub enum Command {
         #[arg(short, long)]
         clean: bool,
     },
+
+    /// start the GBA emulator
+    Emu {
+        /// rom to emulate
+        #[arg(short, long, value_name = "PATH")]
+        rom: PathBuf,
+
+        /// automatically start the emulator
+        #[arg(short, long)]
+        start: bool,
+
+        /// start the emulator in fullscreen mode
+        #[arg(short, long)]
+        fullscreen: bool,
+    },
 }
 
 #[derive(Debug, Subcommand)]

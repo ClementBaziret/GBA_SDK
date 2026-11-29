@@ -30,6 +30,11 @@ fn main() {
             }
         },
         Command::Build { clean } => build(clean),
+        Command::Emu {
+            rom,
+            start,
+            fullscreen,
+        } => emu(&rom, start, fullscreen),
     }
 }
 
@@ -63,4 +68,17 @@ fn build(clean: bool) {
     if !status.success() {
         std::process::exit(1);
     }
+}
+
+/// Starts the ayyboy-advance emulator (`ayydbg` must be in the PATH).
+fn emu(rom: &Path, start: bool, fullscreen: bool) {
+    let mut ayydbg = std::process::Command::new("ayydbg");
+    ayydbg.arg("--rom").arg(rom);
+    if start {
+        ayydbg.arg("--start");
+    }
+    if fullscreen {
+        ayydbg.arg("--fullscreen");
+    }
+    ayydbg.status().expect("cannot run ayydbg (is it in your PATH?)");
 }
