@@ -20,7 +20,11 @@ pub enum Command {
     },
 
     /// build abstraction
-    Build,
+    Build {
+        /// remove the build files instead of building
+        #[arg(short, long)]
+        clean: bool,
+    },
 }
 
 #[derive(Debug, Subcommand)]

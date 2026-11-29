@@ -29,7 +29,7 @@ fn main() {
                 header_gen(&binary, &output, &name);
             }
         },
-        Command::Build => build(),
+        Command::Build { clean } => build(clean),
     }
 }
 
@@ -50,10 +50,14 @@ fn header_gen(binary: &Path, output: &Path, name: &str) {
     std::fs::write(output, rom).expect("cannot write the ROM");
 }
 
-/// Runs the Makefile of the GBA project (gba/).
-fn build() {
-    let status = std::process::Command::new("make")
-        .args(["-C", "gba"])
+/// Runs the Makefile of the GBA project (gba/), or its `clean` rule.
+fn build(clean: bool) {
+    let mut make = std::process::Command::new("make");
+    make.args(["-C", "gba"]);
+    if clean {
+        make.arg("clean");
+    }
+    let status = make
         .status()
         .expect("cannot run make");
     if !status.success() {
