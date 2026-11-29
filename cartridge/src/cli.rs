@@ -18,6 +18,9 @@ pub enum Command {
         #[command(subcommand)]
         command: HeaderCommand,
     },
+
+    /// build abstraction
+    Build,
 }
 
 #[derive(Debug, Subcommand)]

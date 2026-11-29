@@ -29,6 +29,7 @@ fn main() {
                 header_gen(&binary, &output, &name);
             }
         },
+        Command::Build => build(),
     }
 }
 
@@ -47,4 +48,15 @@ fn header_gen(binary: &Path, output: &Path, name: &str) {
     let mut rom = header::generate(name).to_vec();
     rom.extend_from_slice(&code);
     std::fs::write(output, rom).expect("cannot write the ROM");
+}
+
+/// Runs the Makefile of the GBA project (gba/).
+fn build() {
+    let status = std::process::Command::new("make")
+        .args(["-C", "gba"])
+        .status()
+        .expect("cannot run make");
+    if !status.success() {
+        std::process::exit(1);
+    }
 }
