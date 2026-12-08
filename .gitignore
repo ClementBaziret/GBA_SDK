@@ -27,3 +27,4 @@ roms/
 *.gba
 *.bin
 *.elf
+*.map
