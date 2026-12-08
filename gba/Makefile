@@ -2,13 +2,13 @@ CC = arm-none-eabi-gcc
 OBJCOPY = arm-none-eabi-objcopy
 CARTRIDGE = ../target/debug/cartridge
 
-CFLAGS = -mcpu=arm7tdmi -mlittle-endian -nostdlib -T gba.ld
+CFLAGS = -mcpu=arm7tdmi -mlittle-endian -nostdlib -T gba.ld -Wl,-Map=gba.map
 
 all: test.gba
 
 # 1. compile + link with our linker script -> ELF executable
-test.elf: bootstrap.S gba.ld
-	$(CC) $(CFLAGS) -o test.elf bootstrap.S
+test.elf: main.c bootstrap.S gba.ld
+	$(CC) $(CFLAGS) -o test.elf main.c bootstrap.S
 
 # 2. keep only the raw instructions
 test.bin: test.elf
@@ -19,6 +19,6 @@ test.gba: test.bin
 	$(CARTRIDGE) hdr gen -o test.gba -b test.bin
 
 clean:
-	rm -f test.elf test.bin test.gba
+	rm -f test.elf test.bin test.gba gba.map
 
 .PHONY: all clean

@@ -43,6 +43,9 @@ color_loop:
     cmp r1, #0
     bne color_loop
 
+    // call the C main() function
+    bl main
+
     // Waiting loop of death
 death_loop:
     b death_loop
