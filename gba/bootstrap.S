@@ -1,4 +1,6 @@
-.text
+// own section, so the linker script can put it first in the ROM
+// - "ax" = allocated in memory (a) and executable (x)
+.section .bootstrap, "ax"
 .global _bootstrap
 
 //---

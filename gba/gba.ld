@@ -15,6 +15,7 @@ MEMORY {
  */
 SECTIONS {
     .text : {
+        KEEP(*(.bootstrap));
         KEEP(*(.text));
     } > rom
 }
