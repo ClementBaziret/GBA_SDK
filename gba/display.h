@@ -60,4 +60,33 @@ enum
      replacing them such as invert. */
 extern void dclear(color_t color);
 
+/* drect(): Fill a rectangle of the screen
+     This functions applies a color or an operator to a rectangle defined by two
+     points (x1 y1) and (x2 y2). Both are included in the rectangle.
+     @x1 @y1 Top-left rectangle corner (included)
+     @x2 @y2 Bottom-right rectangle corner (included)
+     @color Any R5G6B5 color, C_NONE or C_INVERT */
+extern void drect(int x1, int y1, int x2, int y2, color_t color);
+
+//---
+// Point drawing functions
+//---
+
+/* dpixel(): Change a pixel's color
+     Paints the selected pixel with an opaque color or applies an operator to a
+     pixel. Setting pixels individually is a slow method for rendering. Other
+     functions that draw lines, rectangles, images or text will take advantage of
+     possible optimizations to make the rendering faster, so prefer using them
+     when they apply.
+     If an operator such as invert is used, the result will depend on the current
+     color of the pixel.
+     @x @y Coordinates of the pixel to repaint
+     @color Any R5G6B5 color, C_NONE or C_INVERT */
+extern void dpixel(int x, int y, color_t color);
+
+/* dgetpixel(): Get a pixel's color
+     Returns the current color of any pixel in the VRAM. This function ignores
+     the rendering window. Returns C_NONE if (x,y) is out of bounds. */
+extern color_t dgetpixel(int x, int y);
+
 #endif
