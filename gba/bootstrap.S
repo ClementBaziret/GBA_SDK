@@ -14,8 +14,12 @@
 // - this code is located right after the CARTRIDGE header
 // - no interruption handler setup...So, aggressively mask all possible
 //  interrupt to avoid hardware crash
-// - no stack setup, be careful
+// - the stack is set up at the start, so C code (main()) can be called
 _bootstrap:
+    // stack setup
+    ldr r13, =hw_wram_stack_addr
+    ldr r13, [r13]
+
     // screen configuration
     // @note
     // - select the video mode 3 which is configure a basic VRAM
@@ -64,3 +68,5 @@ hw_lcd_dispcnt_addr:
     .long 0x04000000
 dispcnt_config:
     .word 0x0403
+hw_wram_stack_addr:
+    .long 0x03007F00
