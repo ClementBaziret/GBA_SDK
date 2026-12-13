@@ -1,0 +1,25 @@
+[font8x12]
+path            = 'font8x12.png'
+type            = 'font'
+glyph_size      = '8x12'
+glyph_padding   = 1
+proportional    = true
+line_height     = 9
+range           = [32, 255]
+
+[font8x12_mono]
+path            = 'font8x12.png'
+type            = 'font'
+glyph_size      = '8x12'
+glyph_padding   = 1
+proportional    = false
+line_height     = 9
+range           = [32, 255]
+
+[font5x7]
+path            = 'font5x7.png'
+type            = 'font'
+glyph_size      = '5x7'
+glyph_padding   = 1
+proportional    = false
+range           = [0, 255]
