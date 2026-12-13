@@ -7,8 +7,11 @@ CFLAGS = -mcpu=arm7tdmi -mlittle-endian -nostdlib -T gba.ld -Wl,-Map=gba.map
 all: test.gba
 
 # 1. compile + link with our linker script -> ELF executable
-test.elf: main.c bootstrap.S gba.ld
-	$(CC) $(CFLAGS) -o test.elf main.c bootstrap.S
+SRC = main.c display.c bootstrap.S
+HEADERS = display.h types.h
+
+test.elf: $(SRC) $(HEADERS) gba.ld
+	$(CC) $(CFLAGS) -o test.elf $(SRC)
 
 # 2. keep only the raw instructions
 test.bin: test.elf

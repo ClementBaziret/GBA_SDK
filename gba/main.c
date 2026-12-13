@@ -1,9 +1,12 @@
 #include <stdbool.h>
+#include "display.h"
 
 void main(void)
 {
-    while (true)
-    {
+    dinit();
+    dclear(C_RED);
+
+    while (true) {
         ;
     }
 }
