@@ -69,15 +69,11 @@ fn main() {
             };
             for font in &fonts {
                 font::print(font);
-                if font.proportional {
-                    println!("  -> proportional fonts are not supported yet, skipped");
-                    continue;
-                }
                 let file = match config_mode {
                     true => output.join(format!("{}.c", font.name)),
                     false => output.clone(),
                 };
-                std::fs::write(&file, font::convert_mono(font)).expect("cannot write the C file");
+                std::fs::write(&file, font::convert(font)).expect("cannot write the C file");
                 println!("  -> {}", file.display());
             }
         }
