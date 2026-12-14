@@ -101,6 +101,17 @@ pub enum Command {
         )]
         line_height: Option<u32>,
 
+        /// first and last character codes of the image
+        #[arg(
+            short,
+            long,
+            num_args = 2,
+            value_names = ["FIRST", "LAST"],
+            required_unless_present = "config",
+            conflicts_with = "config"
+        )]
+        range: Option<Vec<u32>>,
+
         /// Print help
         #[arg(long, action = clap::ArgAction::Help)]
         help: Option<bool>,

@@ -43,6 +43,7 @@ fn main() {
             height,
             margin,
             line_height,
+            range,
             help: _,
         } => {
             let fonts = match config {
@@ -57,6 +58,10 @@ fn main() {
                         margin: margin.unwrap(),
                         line_height: line_height.unwrap(),
                         proportional: false,
+                        range: {
+                            let range = range.unwrap();
+                            [range[0], range[1]]
+                        },
                     }]
                 }
             };

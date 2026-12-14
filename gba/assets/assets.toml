@@ -6,6 +6,7 @@ glyph_height = 12
 glyph_margin = 1
 line_height = 9
 proportional = true
+range = [32, 127]
 
 [font8x12_mono]
 path = 'font8x12.png'
@@ -15,6 +16,7 @@ glyph_height = 12
 glyph_margin = 1
 line_height = 9
 proportional = false
+range = [32, 127]
 
 [font5x7]
 path = 'font5x7.png'
@@ -24,3 +26,4 @@ glyph_height = 7
 glyph_margin = 1
 line_height = 7
 proportional = false
+range = [0, 127]

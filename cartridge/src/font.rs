@@ -20,6 +20,8 @@ pub struct Font {
     /// baseline: number of pixels above the "line" letters are written on
     pub line_height: u32,
     pub proportional: bool,
+    /// [first, last] character codes covered by the image
+    pub range: [u32; 2],
 }
 
 /// One `[section]` of assets.toml, as written in the file.
@@ -33,6 +35,7 @@ struct AssetEntry {
     glyph_margin: u32,
     line_height: u32,
     proportional: bool,
+    range: [u32; 2],
 }
 
 /// Reads assets.toml and returns the fonts it describes (sorted by name).
@@ -58,6 +61,7 @@ pub fn read_config(config: &Path) -> Vec<Font> {
             margin: entry.glyph_margin,
             line_height: entry.line_height,
             proportional: entry.proportional,
+            range: entry.range,
         });
     }
     fonts
@@ -71,4 +75,5 @@ pub fn print(font: &Font) {
     println!("  margin: {}", font.margin);
     println!("  line height: {}", font.line_height);
     println!("  proportional: {}", font.proportional);
+    println!("  range: {}..{}", font.range[0], font.range[1]);
 }
