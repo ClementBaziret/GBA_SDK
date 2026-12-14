@@ -47,20 +47,30 @@ pub fn dump(hdr: &[u8]) {
 
     // bytes 0x9C (debug) and 0x9E (cartridge key) are inside the logo
     // and are allowed to differ on a few bits
-    let logo_ok = hdr[0x04..0xA0].iter().zip(NINTENDO_LOGO).enumerate().all(|(i, (&a, b))| {
-        let mask = match i + 0x04 {
-            0x9C => !0x84,
-            0x9E => !0x03,
-            _ => 0xFF,
-        };
-        a & mask == b & mask
-    });
+    let logo_ok = hdr[0x04..0xA0]
+        .iter()
+        .zip(NINTENDO_LOGO)
+        .enumerate()
+        .all(|(i, (&a, b))| {
+            let mask = match i + 0x04 {
+                0x9C => !0x84,
+                0x9E => !0x03,
+                _ => 0xFF,
+            };
+            a & mask == b & mask
+        });
     let debug = hdr[0x9C] & 0x84 == 0x84;
     println!("  nintendo logo:");
     println!("    status: {}", valid(logo_ok));
-    println!("    debugging: {}", if debug { "enabled" } else { "disabled" });
+    println!(
+        "    debugging: {}",
+        if debug { "enabled" } else { "disabled" }
+    );
 
-    println!("  game title: {}", String::from_utf8_lossy(&hdr[0xA0..0xAC]).trim_end_matches('\0'));
+    println!(
+        "  game title: {}",
+        String::from_utf8_lossy(&hdr[0xA0..0xAC]).trim_end_matches('\0')
+    );
 
     let code = &hdr[0xAC..0xB0];
     let date = match code[0] {
@@ -87,12 +97,26 @@ pub fn dump(hdr: &[u8]) {
     let maker = &hdr[0xB0..0xB2];
     println!("  marker code:");
     println!("    id: {}", String::from_utf8_lossy(maker));
-    println!("    developer: {}", if maker == b"01" { "Nintendo" } else { "unknown" });
+    println!(
+        "    developer: {}",
+        if maker == b"01" {
+            "Nintendo"
+        } else {
+            "unknown"
+        }
+    );
 
-    println!("  fixed value: {} ({:02x}h)", valid(hdr[0xB2] == FIXED_VALUE), hdr[0xB2]);
+    println!(
+        "  fixed value: {} ({:02x}h)",
+        valid(hdr[0xB2] == FIXED_VALUE),
+        hdr[0xB2]
+    );
     println!("  unit code: {:02x}", hdr[0xB3]);
     println!("  device type: {:02x}h", hdr[0xB4]);
-    let reserved_ok = hdr[0xB5..0xBC].iter().chain(&hdr[0xBE..0xC0]).all(|&b| b == 0);
+    let reserved_ok = hdr[0xB5..0xBC]
+        .iter()
+        .chain(&hdr[0xBE..0xC0])
+        .all(|&b| b == 0);
     println!("  reserved: {}", valid(reserved_ok));
     println!("  software_ver: {:02x}h", hdr[0xBC]);
 

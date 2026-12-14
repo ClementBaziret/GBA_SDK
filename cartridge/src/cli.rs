@@ -40,6 +40,71 @@ pub enum Command {
         #[arg(short, long)]
         fullscreen: bool,
     },
+
+    /// Convert a font asset into a raw C file
+    // -h is used by --height, so the help is only available with --help
+    #[command(disable_help_flag = true)]
+    Conv {
+        /// font image (PNG) to convert
+        #[arg(
+            value_name = "ASSET_PATH",
+            required_unless_present = "config",
+            conflicts_with = "config"
+        )]
+        asset_path: Option<PathBuf>,
+
+        /// assets configuration file (TOML) describing the fonts
+        #[arg(short, long, value_name = "PATH")]
+        config: Option<PathBuf>,
+
+        /// generated C file
+        #[arg(short, long, value_name = "PATH", required_unless_present = "config")]
+        output: Option<PathBuf>,
+
+        /// width size of char in pixel
+        #[arg(
+            short,
+            long,
+            value_name = "INT",
+            required_unless_present = "config",
+            conflicts_with = "config"
+        )]
+        width: Option<u32>,
+
+        /// height size of char in pixel
+        #[arg(
+            short,
+            long,
+            value_name = "INT",
+            required_unless_present = "config",
+            conflicts_with = "config"
+        )]
+        height: Option<u32>,
+
+        /// margin between char in pixel
+        #[arg(
+            short,
+            long,
+            value_name = "INT",
+            required_unless_present = "config",
+            conflicts_with = "config"
+        )]
+        margin: Option<u32>,
+
+        /// virtual alignement line height in pixel
+        #[arg(
+            short,
+            long,
+            value_name = "INT",
+            required_unless_present = "config",
+            conflicts_with = "config"
+        )]
+        line_height: Option<u32>,
+
+        /// Print help
+        #[arg(long, action = clap::ArgAction::Help)]
+        help: Option<bool>,
+    },
 }
 
 #[derive(Debug, Subcommand)]

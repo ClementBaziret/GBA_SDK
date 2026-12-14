@@ -23,9 +23,8 @@ fn main() {
                 name,
             } => {
                 // default name: output filename without extension
-                let name = name.unwrap_or_else(|| {
-                    output.file_stem().unwrap().to_string_lossy().into_owned()
-                });
+                let name = name
+                    .unwrap_or_else(|| output.file_stem().unwrap().to_string_lossy().into_owned());
                 header_gen(&binary, &output, &name);
             }
         },
@@ -35,6 +34,10 @@ fn main() {
             start,
             fullscreen,
         } => emu(&rom, start, fullscreen),
+        Command::Conv { .. } => {
+            eprintln!("conv: not implemented yet");
+            std::process::exit(1);
+        }
     }
 }
 
@@ -62,9 +65,7 @@ fn build(clean: bool) {
     if clean {
         make.arg("clean");
     }
-    let status = make
-        .status()
-        .expect("cannot run make");
+    let status = make.status().expect("cannot run make");
     if !status.success() {
         std::process::exit(1);
     }
@@ -80,5 +81,7 @@ fn emu(rom: &Path, start: bool, fullscreen: bool) {
     if fullscreen {
         ayydbg.arg("--fullscreen");
     }
-    ayydbg.status().expect("cannot run ayydbg (is it in your PATH?)");
+    ayydbg
+        .status()
+        .expect("cannot run ayydbg (is it in your PATH?)");
 }
