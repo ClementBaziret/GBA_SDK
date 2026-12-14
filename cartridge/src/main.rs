@@ -1,4 +1,5 @@
 mod cli;
+mod font;
 mod header;
 
 use std::path::Path;
@@ -34,9 +35,34 @@ fn main() {
             start,
             fullscreen,
         } => emu(&rom, start, fullscreen),
-        Command::Conv { .. } => {
-            eprintln!("conv: not implemented yet");
-            std::process::exit(1);
+        Command::Conv {
+            asset_path,
+            config,
+            output: _,
+            width,
+            height,
+            margin,
+            line_height,
+            help: _,
+        } => {
+            let fonts = match config {
+                Some(config) => font::read_config(&config),
+                None => {
+                    let path = asset_path.unwrap();
+                    vec![font::Font {
+                        name: path.file_stem().unwrap().to_string_lossy().into_owned(),
+                        path,
+                        width: width.unwrap(),
+                        height: height.unwrap(),
+                        margin: margin.unwrap(),
+                        line_height: line_height.unwrap(),
+                        proportional: false,
+                    }]
+                }
+            };
+            for font in &fonts {
+                font::print(font);
+            }
         }
     }
 }

@@ -1,25 +1,26 @@
 [font8x12]
-path            = 'font8x12.png'
-type            = 'font'
-glyph_size      = '8x12'
-glyph_padding   = 1
-proportional    = true
-line_height     = 9
-range           = [32, 255]
+path = 'font8x12.png'
+kind = 'font'
+glyph_width = 8
+glyph_height = 12
+glyph_margin = 1
+line_height = 9
+proportional = true
 
 [font8x12_mono]
-path            = 'font8x12.png'
-type            = 'font'
-glyph_size      = '8x12'
-glyph_padding   = 1
-proportional    = false
-line_height     = 9
-range           = [32, 255]
+path = 'font8x12.png'
+kind = 'font'
+glyph_width = 8
+glyph_height = 12
+glyph_margin = 1
+line_height = 9
+proportional = false
 
 [font5x7]
-path            = 'font5x7.png'
-type            = 'font'
-glyph_size      = '5x7'
-glyph_padding   = 1
-proportional    = false
-range           = [0, 255]
+path = 'font5x7.png'
+kind = 'font'
+glyph_width = 5
+glyph_height = 7
+glyph_margin = 1
+line_height = 7
+proportional = false
