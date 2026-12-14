@@ -112,6 +112,10 @@ pub enum Command {
         )]
         range: Option<Vec<u32>>,
 
+        /// proportional font (each glyph cropped to its drawing)
+        #[arg(short, long, conflicts_with = "config")]
+        proportional: bool,
+
         /// Print help
         #[arg(long, action = clap::ArgAction::Help)]
         help: Option<bool>,
