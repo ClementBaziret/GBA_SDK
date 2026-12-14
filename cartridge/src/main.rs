@@ -38,7 +38,7 @@ fn main() {
         Command::Conv {
             asset_path,
             config,
-            output: _,
+            output,
             width,
             height,
             margin,
@@ -47,6 +47,7 @@ fn main() {
             proportional,
             help: _,
         } => {
+            let config_mode = config.is_some();
             let fonts = match config {
                 Some(config) => font::read_config(&config),
                 None => {
@@ -68,6 +69,16 @@ fn main() {
             };
             for font in &fonts {
                 font::print(font);
+                if font.proportional {
+                    println!("  -> proportional fonts are not supported yet, skipped");
+                    continue;
+                }
+                let file = match config_mode {
+                    true => output.join(format!("{}.c", font.name)),
+                    false => output.clone(),
+                };
+                std::fs::write(&file, font::convert_mono(font)).expect("cannot write the C file");
+                println!("  -> {}", file.display());
             }
         }
     }

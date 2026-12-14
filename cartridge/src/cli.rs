@@ -57,9 +57,9 @@ pub enum Command {
         #[arg(short, long, value_name = "PATH")]
         config: Option<PathBuf>,
 
-        /// generated C file
-        #[arg(short, long, value_name = "PATH", required_unless_present = "config")]
-        output: Option<PathBuf>,
+        /// generated C file (with --config: folder of the generated C files)
+        #[arg(short, long, value_name = "PATH")]
+        output: PathBuf,
 
         /// width size of char in pixel
         #[arg(
