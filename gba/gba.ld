@@ -15,7 +15,19 @@ MEMORY {
  */
 SECTIONS {
     .text : {
+        __text_start = . ;
         KEEP(*(.bootstrap));
         KEEP(*(.text));
+        __text_end = . ;
     } > rom
+
+    .rodata : {
+        __rodata_start = . ;
+        KEEP(*(.rodata*));
+        __rodata_end = . ;
+    } > rom
+
+    __text_size = SIZEOF(.text);
+    __rodata_size = SIZEOF(.rodata);
+    __rom_size = __rodata_end - 0x08000000;
 }
