@@ -28,3 +28,4 @@ roms/
 *.bin
 *.elf
 *.map
+build/
