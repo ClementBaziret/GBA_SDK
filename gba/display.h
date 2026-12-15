@@ -89,4 +89,45 @@ extern void dpixel(int x, int y, color_t color);
      the rendering window. Returns C_NONE if (x,y) is out of bounds. */
 extern color_t dgetpixel(int x, int y);
 
+//---
+// Text rendering functions
+//---
+
+/* Alignment settings for dtext_opt() and dprint_opt(). Combining a vertical
+     and a horizontal alignment option specifies where a given point (x,y) should
+     be relative to the rendered string. */
+enum {
+    /* Horizontal settings: default in dtext() is DTEXT_VALIGN_LEFT */
+    DTEXT_VALIGN_LEFT = 0,
+    DTEXT_VALIGN_CENTER = 1,
+    DTEXT_VALIGN_RIGHT = 2,
+    /* Vertical settings: default in dtext() is DTEXT_HALIGN_TOP */
+    DTEXT_HALIGN_TOP = 0,
+    DTEXT_HALIGN_MIDDLE = 1,
+    DTEXT_HALIGN_BOTTOM = 2,
+};
+
+/* dtext_opt(): Display a string of text
+    This function is the core of the text rendering interface */
+extern void dtext_opt(
+    int x, int y,           // Coordinates of the anchor of the rendered string
+    color_t fg, color_t bg, // Text color and background color
+    int halign,             // Where x should be relative to the rendered string
+    int valign,             // Where y should be relative to the rendered string
+    char const *str         // String to display
+);
+
+/* dtext(): Simple version of dtext_opt() with defaults
+     Calls dtext_opt() with bg=C_NONE, halign=DTEXT_VALIGN_LEFT and valign=DTEXT_HALIGN_TOP. */
+extern void dtext(int x, int y, color_t fg, char const *text);
+
+/* dtext_size(): Get the width and height of rendered text
+    This function computes the size that the given string would take up if
+    rendered */
+extern void dtext_size(
+    int *width,             // Rendered width
+    int *height,            // Rendered height
+    char const *str         // String to display
+);
+
 #endif

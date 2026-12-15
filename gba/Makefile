@@ -17,7 +17,7 @@ $(FONTS): assets/assets.toml $(wildcard assets/*.png)
 	$(CARTRIDGE) conv -c assets/assets.toml -o $(FONTS)
 
 # 1. compile + link with our linker script -> ELF executable
-SRC = main.c display.c bootstrap.S
+SRC = main.c display.c text.c bootstrap.S
 HEADERS = display.h types.h font.h
 
 $(BUILD)/test.elf: $(SRC) $(FONTS) $(HEADERS) gba.ld
