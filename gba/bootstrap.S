@@ -16,6 +16,10 @@
 //  interrupt to avoid hardware crash
 // - the stack is set up at the start, so C code (main()) can be called
 _bootstrap:
+    // arguments of main(u32 sp, u32 lr) go in r0 and r1
+    mov r0, r13
+    mov r1, r14
+
     // stack setup
     ldr r13, =hw_wram_stack_addr
     ldr r13, [r13]

@@ -28,39 +28,35 @@ void printf_test(void)
     dprint_opt(6, 140, C_WHITE, C_INVERT, DTEXT_HALIGN_TOP, DTEXT_VALIGN_LEFT, "size: %dx%d", width, height);
 }
 
-void main(void)
+// linker script symbols: they have no content, their address is the value
+extern void __rom_size;
+extern void __text_size;
+extern void __rodata_size;
+
+// sp and lr are the r13 and r14 left by the BIOS, sent by the bootstrap
+void main(u32 sp, u32 lr)
 {
+    u32 rom_size;
+    u32 code_size;
+    u32 const_size;
+    int y;
+
+    rom_size = (u32)&__rom_size;
+    code_size = (u32)&__text_size;
+    const_size = (u32)&__rodata_size;
+
     dinit();
-    dclear(C_WHITE);
-
-    layout_test();
-    printf_test();
-
+    dclear(C_RED);
+    dtext_opt(
+        D_WIDTH / 2 - 32, 12,
+        C_BLACK, C_NONE,
+        DTEXT_HALIGN_MIDDLE, DTEXT_VALIGN_CENTER,
+        "Welcome!");
+    y = 3;
+    dprint(1, (13 * y++), C_BLACK, "ROM: %do", rom_size);
+    dprint(1, (13 * y++), C_BLACK, "Code: %do", code_size);
+    dprint(1, (13 * y++), C_BLACK, "read-only data: %do", const_size);
+    dprint(1, (13 * y++), C_BLACK, "stack: %p", sp);
+    dprint(1, (13 * y++), C_BLACK, "BIOS: %p", lr);
     return;
 }
-
-// void main(u32 sp, u32 lr)
-// {
-// u32 rom_size;
-// u32 code_size;
-// u32 const_size;
-// int y;
-// rom_size = ... // <-- à vous de faire de la magie avec le linkerscript
-// code_size = ... // <-- à vous de faire de la magie avec le linkerscript
-// const_size = ... // <-- à vous de faire de la magie avec le linkerscrpit
-// dinit();
-// dclear(C_RED);
-// dtext_opt(
-// D_WIDTH/2 - 32, 12,
-// C_BLACK, C_NONE,
-// DTEXT_HALIGN_MIDDLE, DTEXT_VALIGN_CENTER,
-// "Welcome!"
-// );
-// y = 3;
-// dprint(1, (13 * y++), C_BLACK, "ROM: %do", rom_size);
-// dprint(1, (13 * y++), C_BLACK, "Code: %do", code_size);
-// dprint(1, (13 * y++), C_BLACK, "read-only data: %do", const_size);
-// dprint(1, (13 * y++), C_BLACK, "stack: %p", sp);
-// dprint(1, (13 * y++), C_BLACK, "BIOS: %p", lr);
-// return;
-// }
