@@ -1,10 +1,14 @@
 #include "display.h"
 #include "font.h"
+#include "printf.h"
 
 extern struct font const font8x12;
 #define DTEXT_FONT font8x12
 
 #define DTEXT_SPACING 1
+
+// size of the stack buffer that holds a formatted string
+#define DPRINT_BUFFER 256
 
 // glyph number of a character, characters outside of the font use the last glyph
 static int glyph_index(struct font const *font, char c)
@@ -103,4 +107,42 @@ void dtext_opt(
 void dtext(int x, int y, color_t fg, char const *text)
 {
     dtext_opt(x, y, fg, C_NONE, DTEXT_HALIGN_TOP, DTEXT_VALIGN_LEFT, text);
+}
+
+void dprint_opt(
+    int x, int y,
+    color_t fg, color_t bg,
+    int halign,
+    int valign,
+    char const *format, ...)
+{
+    char str[DPRINT_BUFFER];
+    va_list args;
+
+    va_start(args, format);
+    mini_printf(str, format, args);
+    va_end(args);
+    dtext_opt(x, y, fg, bg, halign, valign, str);
+}
+
+void dprint(int x, int y, int fg, char const *format, ...)
+{
+    char str[DPRINT_BUFFER];
+    va_list args;
+
+    va_start(args, format);
+    mini_printf(str, format, args);
+    va_end(args);
+    dtext(x, y, fg, str);
+}
+
+void dprint_size(int *width, int *height, char const *format, ...)
+{
+    char str[DPRINT_BUFFER];
+    va_list args;
+
+    va_start(args, format);
+    mini_printf(str, format, args);
+    va_end(args);
+    dtext_size(width, height, str);
 }

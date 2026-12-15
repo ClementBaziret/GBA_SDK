@@ -121,6 +121,22 @@ extern void dtext_opt(
      Calls dtext_opt() with bg=C_NONE, halign=DTEXT_VALIGN_LEFT and valign=DTEXT_HALIGN_TOP. */
 extern void dtext(int x, int y, color_t fg, char const *text);
 
+/* dprint_opt(): Display a formatted string
+    This function is exactly like dtext_opt(), but accepts printf-like formats with
+    arguments. */
+extern void dprint_opt(
+    int x, int y,           // Coordinates of the anchor of the rendered string
+    color_t fg, color_t bg, // Text color and background color
+    int halign,             // Where x should be relative to the rendered string
+    int valign,             // Where y should be relative to the rendered string
+    char const *format,     // Printf-like format string to display
+    ...                     // Potential variadic arguments
+);
+
+/* dprint(): Simple version of dprint_op() with defaults
+     Calls dprint_opt() with bg=C_NONE, halign=DTEXT_VALIGN_LEFT and valign=DTEXT_HALIGN_TOP */
+extern void dprint(int x, int y, int fg, char const *format, ...);
+
 /* dtext_size(): Get the width and height of rendered text
     This function computes the size that the given string would take up if
     rendered */
@@ -128,6 +144,16 @@ extern void dtext_size(
     int *width,             // Rendered width
     int *height,            // Rendered height
     char const *str         // String to display
+);
+
+/* dprint_size(): Get the width and height of rendered formatted string
+    This function is exactly like dtext_size(), but accepts printf-like formats
+    with arguments. */
+extern void dprint_size(
+    int *width,             // Rendered width
+    int *height,            // Rendered height
+    char const *format,     // Printf-like format string to display
+    ...                     // Potential variadic arguments
 );
 
 #endif
