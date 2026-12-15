@@ -28,9 +28,9 @@ static char *put_dec(char *buf, u32 n)
     return buf;
 }
 
-// writes n in base 2^shift (1 = binary, 4 = hexadecimal) with at least
-// min_digits digits, each digit is just shift bits of n
-static char *put_bits(char *buf, u32 n, int shift, char const *digits, int min_digits)
+// writes n in base 2^shift (1 = binary, 4 = hexadecimal),
+// each digit is just shift bits of n
+static char *put_bits(char *buf, u32 n, int shift, char const *digits)
 {
     int mask = (1 << shift) - 1;
     int count = 1;
@@ -38,12 +38,38 @@ static char *put_bits(char *buf, u32 n, int shift, char const *digits, int min_d
     // number of digits needed to write n
     while (count * shift < 32 && (n >> (count * shift)) != 0)
         count++;
-    if (count < min_digits)
-        count = min_digits;
 
     // most significant digit first
     for (int i = count - 1; i >= 0; i--)
         *buf++ = digits[(n >> (i * shift)) & mask];
+    return buf;
+}
+
+// writes prefix ("-", "0x" or "") and the len digits, padded up to width
+// characters with spaces before the prefix or with zeros after it
+static char *put_padded(char *buf, char const *digits, int len,
+                        char const *prefix, int width, int zero)
+{
+    int prefix_len = 0;
+    while (prefix[prefix_len] != '\0')
+        prefix_len++;
+
+    int pad = width - prefix_len - len;
+
+    if (!zero)
+    {
+        for (; pad > 0; pad--)
+            *buf++ = ' ';
+    }
+    while (*prefix != '\0')
+        *buf++ = *prefix++;
+    if (zero)
+    {
+        for (; pad > 0; pad--)
+            *buf++ = '0';
+    }
+    for (int i = 0; i < len; i++)
+        *buf++ = digits[i];
     return buf;
 }
 
@@ -58,38 +84,66 @@ int mini_printf(char *buf, char const *format, va_list args)
             *buf++ = format[i];
             continue;
         }
-
-        // format[i] is '%', the type is the next character
         i++;
+
+        // flags: '0' pads with zeros, '#' adds the 0x prefix
+        int zero = 0;
+        int hash = 0;
+        while (format[i] == '0' || format[i] == '#')
+        {
+            if (format[i] == '0')
+                zero = 1;
+            else
+                hash = 1;
+            i++;
+        }
+
+        // minimum width (a multiplication is fine, only division is missing)
+        int width = 0;
+        while (format[i] >= '0' && format[i] <= '9')
+        {
+            width = width * 10 + format[i] - '0';
+            i++;
+        }
+
+        // the digits of a number are written here first, then padded into buf
         char type = format[i];
+        char digits[32];
+        char *end;
 
         if (type == 'd' || type == 'i')
         {
             int n = va_arg(args, int);
+            // negated as unsigned so that -2147483648 works too
             if (n < 0)
-            {
-                *buf++ = '-';
-                // negated as unsigned so that -2147483648 works too
-                buf = put_dec(buf, -(u32)n);
-            }
+                end = put_dec(digits, -(u32)n);
             else
-                buf = put_dec(buf, n);
+                end = put_dec(digits, n);
+            buf = put_padded(buf, digits, end - digits, n < 0 ? "-" : "", width, zero);
         }
         else if (type == 'u')
-            buf = put_dec(buf, va_arg(args, u32));
+        {
+            end = put_dec(digits, va_arg(args, u32));
+            buf = put_padded(buf, digits, end - digits, "", width, zero);
+        }
         else if (type == 'x')
-            buf = put_bits(buf, va_arg(args, u32), 4, "0123456789abcdef", 1);
+        {
+            end = put_bits(digits, va_arg(args, u32), 4, "0123456789abcdef");
+            buf = put_padded(buf, digits, end - digits, hash ? "0x" : "", width, zero);
+        }
         else if (type == 'X')
-            buf = put_bits(buf, va_arg(args, u32), 4, "0123456789ABCDEF", 1);
-        else if (type == 'b')
-            buf = put_bits(buf, va_arg(args, u32), 1, "01", 1);
+        {
+            end = put_bits(digits, va_arg(args, u32), 4, "0123456789ABCDEF");
+            buf = put_padded(buf, digits, end - digits, hash ? "0X" : "", width, zero);
+        }
         else if (type == 'p')
         {
-            // 0x and always 8 hexadecimal digits
-            *buf++ = '0';
-            *buf++ = 'x';
-            buf = put_bits(buf, (u32)va_arg(args, void *), 4, "0123456789abcdef", 8);
+            // same as %#010x: 0x and always 8 hexadecimal digits
+            end = put_bits(digits, (u32)va_arg(args, void *), 4, "0123456789abcdef");
+            buf = put_padded(buf, digits, end - digits, "0x", 10, 1);
         }
+        else if (type == 'b')
+            buf = put_bits(buf, va_arg(args, u32), 1, "01");
         else if (type == 'c')
             // a char is passed as an int through the ...
             *buf++ = va_arg(args, int);
